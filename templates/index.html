@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Общий файловый обмен</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f5f7fb;
+        }
+        .hero {
+            background: linear-gradient(120deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border-radius: 24px;
+            padding: 48px;
+        }
+        .upload-card {
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+        .file-row {
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 16px;
+            background: #fff;
+        }
+        .badge-size {
+            background: #e0f2fe;
+            color: #0c4a6e;
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="hero shadow-sm mb-4">
+        <h1 class="display-6 fw-bold">Публичный обмен файлами</h1>
+        <p class="lead mb-0">
+            Загружайте файлы объёмом больше 1&nbsp;ГБ и делитесь ссылкой — любой пользователь сможет скачать файл без регистрации.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="alert alert-success">
+                {{ messages[0] }}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="card upload-card p-4 mb-4">
+        <h2 class="h5 fw-semibold">Загрузка файла</h2>
+        <p class="text-muted mb-3">Поддерживаются большие файлы. Рекомендуем загружать через современный браузер и стабильное подключение.</p>
+        <form action="{{ url_for('upload_file') }}" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <input class="form-control" type="file" name="file" required>
+            </div>
+            <button class="btn btn-primary" type="submit">Загрузить</button>
+        </form>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h5 fw-semibold mb-0">Доступные файлы</h2>
+        <span class="text-muted small">Всего: {{ files|length }}</span>
+    </div>
+
+    <div class="d-grid gap-3">
+        {% for file in files %}
+            <div class="file-row shadow-sm">
+                <div class="d-flex flex-wrap justify-content-between gap-3 align-items-center">
+                    <div>
+                        <div class="fw-semibold">{{ file.original_name }}</div>
+                        <div class="text-muted small">Загружено: {{ file.uploaded_at }}</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="badge badge-size">{{ format_bytes(file.size) }}</span>
+                        <a class="btn btn-outline-primary" href="{{ url_for('download_file', file_id=file.id) }}">Скачать</a>
+                        <button class="btn btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText('{{ url_for('download_file', file_id=file.id, _external=True) }}')">
+                            Скопировать ссылку
+                        </button>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="text-muted">Пока нет загруженных файлов. Загрузите первый файл и поделитесь ссылкой.</div>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>
